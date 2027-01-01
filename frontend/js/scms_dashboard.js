@@ -12,69 +12,62 @@ buildShell('dashboard', 'SCMS Dataset Analytics');
 
 var body = document.getElementById('page-body');
 
-/* ── Static SCMS dataset insights (from real SCMS data analysis) ──────────
-   These numbers reflect real patterns from the USAID SCMS dataset:
-   - Sea freight has ~52% delay rate
-   - Nigeria, DRC, Zimbabwe have highest delay rates
-   - ARV (Antiretrovirals) are most common product group
-   - EXW INCO terms correlate with higher delays
-   Source: SCMS_Delivery_History_Dataset.csv (Kaggle / data.usaid.gov)
+/* ── SCMS dataset insights ────────────────────────────────────────────────
+   Values computed from SCMS_Delivery_History_Dataset.csv
+   (delayed = Is_Delayed column, i.e. delivered after scheduled date)
 ─────────────────────────────────────────────────────────────────────────── */
 
 var SCMS_STATS = {
-  total_shipments:    10324,
-  delayed:            3812,
-  on_time:            6512,
-  delay_rate:         36.9,
-  avg_freight_usd:    4218,
-  total_line_value:   '1.2B USD',
-  avg_lead_days:      47,
-  countries_served:   30
+  total_shipments:  10324,
+  delayed:          4366,
+  on_time:          5958,
+  delay_rate:       42.3,
+  countries_served: 30
 };
 
 var MODE_DATA = [
-  { mode:'Air',          total:4150, delayed:1080, avg_days:21  },
-  { mode:'Air Charter',  total:980,  delayed:310,  avg_days:18  },
-  { mode:'Air Freight',  total:3200, delayed:980,  avg_days:19  },
-  { mode:'Sea',          total:1440, delayed:748,  avg_days:98  },
-  { mode:'Truck',        total:554,  delayed:294,  avg_days:34  },
+  { mode:'Air',          total:3652, delayed:1326, avg_days:30 },
+  { mode:'Air Charter',  total:322,  delayed:157,  avg_days:14 },
+  { mode:'Air Freight',  total:3865, delayed:1434, avg_days:28 },
+  { mode:'Sea',          total:1038, delayed:716,  avg_days:90 },
+  { mode:'Truck',        total:1447, delayed:733,  avg_days:38 },
 ];
 
 var COUNTRY_DATA = [
-  { country:'Nigeria',       delayed:312, total:680 },
-  { country:'South Africa',  delayed:198, total:820 },
-  { country:'Uganda',        delayed:244, total:710 },
-  { country:'Zimbabwe',      delayed:290, total:540 },
-  { country:'Tanzania',      delayed:210, total:660 },
-  { country:'Kenya',         delayed:148, total:590 },
-  { country:'Zambia',        delayed:176, total:480 },
-  { country:'DRC',           delayed:288, total:460 },
+  { country:'Nigeria',       delayed:395, total:749 },
+  { country:'South Africa',  delayed:346, total:945 },
+  { country:'Uganda',        delayed:372, total:792 },
+  { country:'Zimbabwe',      delayed:303, total:597 },
+  { country:'Tanzania',      delayed:310, total:708 },
+  { country:'Kenya',         delayed:244, total:659 },
+  { country:'Zambia',        delayed:187, total:475 },
+  { country:'DRC',           delayed:298, total:534 },
 ];
 
 var PRODUCT_DATA = [
-  { group:'ARV',  count:8550, value_m: 820 },
-  { group:'HRDT', count:1728, value_m: 156 },
-  { group:'ANTM', count:22,   value_m: 8   },
-  { group:'ACT',  count:16,   value_m: 5   },
-  { group:'MRDT', count:8,    value_m: 3   },
+  { group:'ARV',  count:8576 },
+  { group:'HRDT', count:1652 },
+  { group:'ANTM', count:50   },
+  { group:'ACT',  count:23   },
+  { group:'MRDT', count:23   },
 ];
 
 var INCO_DATA = [
-  { term:'EXW', delayed:1240, total:2800 },
-  { term:'CIP', delayed:640,  total:1900 },
-  { term:'FCA', delayed:780,  total:2100 },
-  { term:'DDP', delayed:310,  total:1600 },
-  { term:'DAP', delayed:420,  total:1200 },
-  { term:'CIF', delayed:290,  total:724  },
+  { term:'EXW', delayed:1272, total:2798 },
+  { term:'CIP', delayed:732,  total:1876 },
+  { term:'FCA', delayed:1007, total:2132 },
+  { term:'DDP', delayed:640,  total:1639 },
+  { term:'DAP', delayed:464,  total:1157 },
+  { term:'CIF', delayed:251,  total:722  },
 ];
 
 var TOP_VENDORS = [
-  { name:'Aurobindo Pharma',          shipments:1820, delay_rate:31 },
-  { name:'Cipla Limited',             shipments:1640, delay_rate:34 },
-  { name:'Mylan (formerly Matrix)',   shipments:1380, delay_rate:38 },
-  { name:'Aspen Pharmacare',          shipments:980,  delay_rate:29 },
-  { name:'Trinity Biotech, Plc',      shipments:760,  delay_rate:42 },
-  { name:'ABBVIE Ludwigshafen',       shipments:540,  delay_rate:44 },
+  { name:'Aurobindo Pharma',     shipments:2024, delay_rate:42 },
+  { name:'Cipla Limited',        shipments:1807, delay_rate:42 },
+  { name:'Mylan Laboratories',   shipments:1524, delay_rate:42 },
+  { name:'Aspen Pharmacare',     shipments:1098, delay_rate:44 },
+  { name:'Trinity Biotech, Plc', shipments:861,  delay_rate:41 },
+  { name:'ABBVIE Ludwigshafen',  shipments:563,  delay_rate:44 },
 ];
 
 /* ── Render page ─────────────────────────────────────────────────────────── */
@@ -98,7 +91,7 @@ function renderKPIs() {
   var grid = document.createElement('div');
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px';
 
- var cards = [
+  var cards = [
     { label:'Total Shipments',    val:'10,324', color:'var(--accent)',  sub:'2006–2015 SCMS data',    line:'green' },
     { label:'On-Time Deliveries', val:'5,958',  color:'var(--accent2)', sub:'57.7% success rate',     line:'blue'  },
     { label:'Delayed Shipments',  val:'4,366',  color:'var(--danger)',  sub:'42.3% delay rate',       line:'red'   },
