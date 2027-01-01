@@ -98,11 +98,11 @@ function renderKPIs() {
   var grid = document.createElement('div');
   grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px';
 
-  var cards = [
+ var cards = [
     { label:'Total Shipments',    val:'10,324', color:'var(--accent)',  sub:'2006–2015 SCMS data',    line:'green' },
-    { label:'On-Time Deliveries', val:'6,512',  color:'var(--accent2)', sub:'63.1% success rate',     line:'blue'  },
-    { label:'Delayed Shipments',  val:'3,812',  color:'var(--danger)',  sub:'36.9% delay rate',       line:'red'   },
-    { label:'Countries Served',   val:'30',     color:'var(--warn)',    sub:'Avg lead: 47 days',      line:'amber' },
+    { label:'On-Time Deliveries', val:'5,958',  color:'var(--accent2)', sub:'57.7% success rate',     line:'blue'  },
+    { label:'Delayed Shipments',  val:'4,366',  color:'var(--danger)',  sub:'42.3% delay rate',       line:'red'   },
+    { label:'Countries Served',   val:'30',     color:'var(--warn)',    sub:'Avg lead: 36 days',      line:'amber' },
   ];
   var lineColors = { green:'var(--accent)', blue:'var(--accent2)', red:'var(--danger)', amber:'var(--warn)' };
 
